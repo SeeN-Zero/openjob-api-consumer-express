@@ -2,6 +2,16 @@
 
 Program ini khusus **consumer** untuk memproses message RabbitMQ ketika ada lamaran baru, lalu mengirim notifikasi email ke **pemilik lowongan (job owner)**.
 
+## Struktur Proyek
+
+Consumer dipisah per concern agar mudah dipelihara:
+
+- `config/`: validasi dan parsing environment variables.
+- `services/`: logika layanan seperti database (`DatabaseService`) dan email (`MailService`).
+- `templates/`: template konten email notifikasi.
+- `consumer/`: logika konsumsi message RabbitMQ.
+- `index.js`: bootstrap aplikasi.
+
 ## Requirement
 
 - Node.js 18+
@@ -64,3 +74,8 @@ Payload yang dibaca consumer:
   - `MAIL_PORT`
   - `MAIL_USER`
   - `MAIL_PASSWORD`
+
+## Catatan Skema Database
+
+Consumer menggunakan **satu query skema yang konsisten** (`applications`, `users`, `jobs`) untuk mengambil data lamaran.
+Jika skema database berubah, update query pada `services/DatabaseService.js` agar tetap konsisten di seluruh environment.
